@@ -6,6 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		AB1000000000000000000017 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = AB100000000000000000000D /* ZIPFoundation */; };
+		AB1000000000000000000014 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = AB100000000000000000000A /* Alamofire */; };
+		AB1000000000000000000015 /* RxSwift in Frameworks */ = {isa = PBXBuildFile; productRef = AB100000000000000000000B /* RxSwift */; };
+		AB1000000000000000000016 /* RxCocoa in Frameworks */ = {isa = PBXBuildFile; productRef = AB100000000000000000000C /* RxCocoa */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		04388FD630B7EA90003EE1F9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -65,6 +72,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB1000000000000000000014 /* Alamofire in Frameworks */,
+				AB1000000000000000000015 /* RxSwift in Frameworks */,
+				AB1000000000000000000016 /* RxCocoa in Frameworks */,
+				AB1000000000000000000017 /* ZIPFoundation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -115,6 +126,7 @@
 				04388FBB30B7EA8F003EE1F9 /* Sources */,
 				04388FBC30B7EA8F003EE1F9 /* Frameworks */,
 				04388FBD30B7EA8F003EE1F9 /* Resources */,
+				AB100000000000000000001E /* Local KIS configuration */,
 			);
 			buildRules = (
 			);
@@ -125,6 +137,10 @@
 			);
 			name = StockExample;
 			packageProductDependencies = (
+				AB100000000000000000000A /* Alamofire */,
+				AB100000000000000000000B /* RxSwift */,
+				AB100000000000000000000C /* RxCocoa */,
+				AB100000000000000000000D /* ZIPFoundation */,
 			);
 			productName = StockExample;
 			productReference = 04388FBF30B7EA8F003EE1F9 /* StockExample.app */;
@@ -208,6 +224,11 @@
 			);
 			mainGroup = 04388FB630B7EA8F003EE1F9;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				AB1000000000000000000000 /* XCRemoteSwiftPackageReference "Alamofire" */,
+				AB1000000000000000000001 /* XCRemoteSwiftPackageReference "RxSwift" */,
+				AB1000000000000000000002 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 04388FC030B7EA8F003EE1F9 /* Products */;
 			projectDirPath = "";
@@ -243,6 +264,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		AB100000000000000000001E /* Local KIS configuration */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(KIS_CONFIG_INPUT)",
+			);
+			name = "Local KIS configuration";
+			outputPaths = (
+				"$(KIS_CONFIG_OUTPUT)",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\nif [ \"$CONFIGURATION\" = Debug ]; then\n  umask 077\n  /usr/bin/awk '/^KIS_APP_(KEY|SECRET)=/ { print }' \"$SCRIPT_INPUT_FILE_0\" > \"$SCRIPT_OUTPUT_FILE_0\"\nelse\n  touch \"$SCRIPT_OUTPUT_FILE_0\"\nfi";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		04388FBB30B7EA8F003EE1F9 /* Sources */ = {
@@ -297,6 +338,8 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				KIS_CONFIG_INPUT = "$(SRCROOT)/.env";
+				KIS_CONFIG_OUTPUT = "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/KISLocal.env";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -313,7 +356,7 @@
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
@@ -333,6 +376,8 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				KIS_CONFIG_INPUT = "$(SRCROOT)/.env.example";
+				KIS_CONFIG_OUTPUT = "$(DERIVED_FILE_DIR)/kis-release.stamp";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -349,7 +394,7 @@
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
@@ -599,6 +644,45 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		AB1000000000000000000002 /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/weichsel/ZIPFoundation.git"; requirement = {kind = exactVersion; version = 0.9.20; }; };
+		AB1000000000000000000000 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.10.0;
+			};
+		};
+		AB1000000000000000000001 /* XCRemoteSwiftPackageReference "RxSwift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ReactiveX/RxSwift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 6.9.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AB100000000000000000000D /* ZIPFoundation */ = {isa = XCSwiftPackageProductDependency; package = AB1000000000000000000002; productName = ZIPFoundation; };
+		AB100000000000000000000A /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB1000000000000000000000 /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+		AB100000000000000000000B /* RxSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB1000000000000000000001 /* XCRemoteSwiftPackageReference "RxSwift" */;
+			productName = RxSwift;
+		};
+		AB100000000000000000000C /* RxCocoa */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB1000000000000000000001 /* XCRemoteSwiftPackageReference "RxSwift" */;
+			productName = RxCocoa;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 04388FB730B7EA8F003EE1F9 /* Project object */;
 }
