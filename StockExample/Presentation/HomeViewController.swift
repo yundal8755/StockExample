@@ -18,12 +18,13 @@ final class HomeViewController: UIViewController {
     override func loadView() {
         view = homeView
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        bindInput()
         bindOutput()
-        viewModel.send(action: .viewDidLoad)
+        viewModel.send(.viewDidLoad)
     }
 }
 
@@ -32,33 +33,21 @@ final class HomeViewController: UIViewController {
 
 extension HomeViewController {
     
+    private func bindInput() {}
+
     private func bindOutput() {
-
-        let loading = UIActivityIndicatorView(style: .medium)
-        loading.color = .lightGray
-        homeView.tableView.backgroundView = loading
-        loading.startAnimating()
-
+        // 구독 전. 스트림이 구성된거임
         let output = viewModel.transform()
 
         output.rows
-            .do(onNext: { _ in loading.stopAnimating() })
+            // bind - 구독 시작 (액션을 기다리는중)
+            // .send() 통해서 값 받을 수 있음
             .bind(to: homeView.tableView.rx.items(
                 cellIdentifier: StockQuoteCell.reuseID,
                 cellType: StockQuoteCell.self
             )) { _, row, cell in
                 cell.configure(stock: row.stock, quote: row.quote)
             }
-            .disposed(by: disposeBag)
-
-        output.errorMessage
-            .take(1)
-            .subscribe(onNext: { [weak self] message in
-                loading.stopAnimating()
-                let alert = UIAlertController(title: "시세 연결", message: message, preferredStyle: .alert)
-                alert.addAction(UIAlertAction(title: "확인", style: .default))
-                self?.present(alert, animated: true)
-            })
             .disposed(by: disposeBag)
     }
 }

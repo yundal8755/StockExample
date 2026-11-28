@@ -281,7 +281,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\nif [ \"$CONFIGURATION\" = Debug ]; then\n  umask 077\n  /usr/bin/awk '/^KIS_APP_(KEY|SECRET)=/ { print }' \"$SCRIPT_INPUT_FILE_0\" > \"$SCRIPT_OUTPUT_FILE_0\"\nelse\n  touch \"$SCRIPT_OUTPUT_FILE_0\"\nfi";
+			shellScript = "set -eu\nif [ \"$CONFIGURATION\" = Debug ]; then\n  umask 077\n  if [ -f \"$SCRIPT_INPUT_FILE_0\" ]; then\n    /usr/bin/awk '/^KIS_APP_(KEY|SECRET)=/ { print }' \"$SCRIPT_INPUT_FILE_0\" > \"$SCRIPT_OUTPUT_FILE_0\"\n  else\n    : > \"$SCRIPT_OUTPUT_FILE_0\"\n  fi\nelse\n  touch \"$SCRIPT_OUTPUT_FILE_0\"\nfi";
 		};
 /* End PBXShellScriptBuildPhase section */
 
