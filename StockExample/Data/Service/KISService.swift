@@ -1,23 +1,32 @@
 import Alamofire
-import Foundation
 import CryptoKit
+import Foundation
 import Security
 
 nonisolated enum KISError: LocalizedError {
-    case missing([String]), invalidQuote(String), rejected(String), invalidFrame
+    case missing([String])
+    case invalidQuote(String)
+    case rejected(String)
+    case invalidFrame
     case authentication(status: Int, code: String?)
     case realtimeSessionOccupied
     var errorDescription: String? {
         switch self {
-        case .missing(let keys): return "로컬 .env 설정 필요: " + keys.joined(separator: ", ")
-        case .invalidQuote(let ticker): return "시세 숫자를 읽을 수 없습니다: " + ticker
+        case .missing(let keys):
+            return "로컬 .env 설정 필요: " + keys.joined(separator: ", ")
+            
+        case .invalidQuote(let ticker):
+            return "시세 숫자를 읽을 수 없습니다: " + ticker
+            
         case .rejected(let message): return message
         case .authentication(_, "EGW00133"):
             return "KIS 토큰 발급 제한이 계속되고 있습니다. 잠시 후 다시 시도해 주세요."
         case .authentication(let status, let code):
-            return code.map { "KIS 인증 오류 (\($0), HTTP \(status))" } ?? "KIS 인증 오류 (HTTP \(status))"
+            return code.map { "KIS 인증 오류 (\($0), HTTP \(status))" }
+                ?? "KIS 인증 오류 (HTTP \(status))"
         case .realtimeSessionOccupied:
-            return "같은 KIS 앱키의 실시간 연결이 이미 사용 중입니다. 기존 연결을 종료한 뒤 다시 연결해 주세요. (OPSP8996)"
+            return
+                "같은 KIS 앱키의 실시간 연결이 이미 사용 중입니다. 기존 연결을 종료한 뒤 다시 연결해 주세요. (OPSP8996)"
         case .invalidFrame: return "KIS 체결 메시지 형식을 확인하세요."
         }
     }
@@ -28,31 +37,52 @@ actor KISService {
 
     private let credentialsURL: URL?
 
-    init(credentialsURL: URL? = Bundle.main.url(forResource: "KISLocal", withExtension: "env")) {
+    init(
+        credentialsURL: URL? = Bundle.main.url(
+            forResource: "KISLocal",
+            withExtension: "env"
+        )
+    ) {
         self.credentialsURL = credentialsURL
     }
 
     private func credentials() throws -> (key: String, secret: String) {
         var values: [String: String] = [:]
         if let url = credentialsURL {
-            for line in try String(contentsOf: url, encoding: .utf8).split(whereSeparator: \.isNewline) {
-                let pair = line.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
-                if pair.count == 2 { values[String(pair[0])] = pair[1].trimmingCharacters(in: .whitespaces) }
+            for line in try String(contentsOf: url, encoding: .utf8).split(
+                whereSeparator: \.isNewline
+            ) {
+                let pair = line.split(
+                    separator: "=",
+                    maxSplits: 1,
+                    omittingEmptySubsequences: false
+                )
+                if pair.count == 2 {
+                    values[String(pair[0])] = pair[1].trimmingCharacters(
+                        in: .whitespaces
+                    )
+                }
             }
         }
-        let missing = ["KIS_APP_KEY", "KIS_APP_SECRET"].filter { values[$0, default: ""].isEmpty }
+        let missing = ["KIS_APP_KEY", "KIS_APP_SECRET"].filter {
+            values[$0, default: ""].isEmpty
+        }
         guard missing.isEmpty else { throw KISError.missing(missing) }
         return (values["KIS_APP_KEY"]!, values["KIS_APP_SECRET"]!)
     }
 
     func accessToken() async throws -> String {
         let keys = try credentials()
-        let fingerprint = SHA256.hash(data: Data("\(base)\n\(keys.key)\n\(keys.secret)".utf8))
-            .map { String(format: "%02x", Int($0)) }.joined()
+        let fingerprint = SHA256.hash(
+            data: Data("\(base)\n\(keys.key)\n\(keys.secret)".utf8)
+        )
+        .map { String(format: "%02x", Int($0)) }.joined()
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: (Bundle.main.bundleIdentifier ?? "StockExample") + ".kis-access-token",
-            kSecAttrAccount as String: fingerprint
+            kSecAttrService as String:
+                (Bundle.main.bundleIdentifier ?? "StockExample")
+                + ".kis-access-token",
+            kSecAttrAccount as String: fingerprint,
         ]
         if let cached = readToken(query: query), cached.expires > Date() {
             return cached.value
@@ -80,52 +110,91 @@ actor KISService {
         lookup[kSecReturnData as String] = true
         lookup[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: CFTypeRef?
-        guard SecItemCopyMatching(lookup as CFDictionary, &result) == errSecSuccess,
-              let data = result as? Data else { return nil }
+        guard
+            SecItemCopyMatching(lookup as CFDictionary, &result)
+                == errSecSuccess,
+            let data = result as? Data
+        else { return nil }
         return try? JSONDecoder().decode(CachedToken.self, from: data)
     }
 
     private func saveToken(_ token: CachedToken, query: [String: Any]) {
         guard let data = try? JSONEncoder().encode(token) else { return }
         let attributes = [kSecValueData as String: data]
-        let status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        let status = SecItemUpdate(
+            query as CFDictionary,
+            attributes as CFDictionary
+        )
         guard status == errSecItemNotFound else { return }
 
         var item = query.merging(attributes) { _, data in data }
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        item[kSecAttrAccessible as String] =
+            kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         SecItemAdd(item as CFDictionary, nil)
     }
 
+    /* 홈 더미 모드에서 실시간 데이터 연결을 일시 중지합니다.
     func approvalKey() async throws -> String {
         let keys = try credentials()
-        let response: Approval = try await post("/oauth2/Approval", ["appkey": keys.key, "secretkey": keys.secret])
+        let response: Approval = try await post(
+            "/oauth2/Approval",
+            ["appkey": keys.key, "secretkey": keys.secret]
+        )
         return response.approval_key
     }
+    */
 
-    private func post<T: Decodable & Sendable>(_ path: String, _ parameters: [String: String]) async throws -> T {
+    private func post<T: Decodable & Sendable>(
+        _ path: String,
+        _ parameters: [String: String]
+    ) async throws -> T {
         var body = parameters
         body["grant_type"] = "client_credentials"
-        let response = await AF.request(base + path, method: .post, parameters: body, encoding: JSONEncoding.default)
-            .serializingDecodable(T.self, automaticallyCancelling: true).response
+        let response = await AF.request(
+            base + path,
+            method: .post,
+            parameters: body,
+            encoding: JSONEncoding.default
+        )
+        .serializingDecodable(T.self, automaticallyCancelling: true).response
         try Task.checkCancellation()
-        if let status = response.response?.statusCode, !(200..<300).contains(status) {
-            let code = response.data.flatMap { try? JSONDecoder().decode(AuthenticationError.self, from: $0).error_code }
+        if let status = response.response?.statusCode,
+            !(200..<300).contains(status)
+        {
+            let code = response.data.flatMap {
+                try? JSONDecoder().decode(AuthenticationError.self, from: $0)
+                    .error_code
+            }
             throw KISError.authentication(status: status, code: code)
         }
         return try response.result.get()
     }
 
+    /* 홈 더미 모드에서 시가총액 조회를 일시 중지합니다.
     func marketCapRanking(token: String) async throws -> [MarketCapEntry] {
         let keys = try credentials()
-        let headers: HTTPHeaders = ["authorization": "Bearer " + token, "appkey": keys.key,
-                                    "appsecret": keys.secret, "tr_id": "HHDFS76350100", "custtype": "P"]
-        let response = try await AF.request(base + "/uapi/overseas-stock/v1/ranking/market-cap",
-            parameters: ["AUTH": "", "EXCD": "NAS", "VOL_RANG": "0", "KEYB": "", "CURR_GB": "1"],
-            headers: headers)
-            .validate().serializingDecodable(MarketCapResponse.self, automaticallyCancelling: true).value
-        guard response.rt_cd == "0" else { throw KISError.rejected(response.msg1) }
+        let headers: HTTPHeaders = [
+            "authorization": "Bearer " + token, "appkey": keys.key,
+            "appsecret": keys.secret, "tr_id": "HHDFS76350100", "custtype": "P",
+        ]
+        let response = try await AF.request(
+            base + "/uapi/overseas-stock/v1/ranking/market-cap",
+            parameters: [
+                "AUTH": "", "EXCD": "NAS", "VOL_RANG": "0", "KEYB": "",
+                "CURR_GB": "1",
+            ],
+            headers: headers
+        )
+        .validate().serializingDecodable(
+            MarketCapResponse.self,
+            automaticallyCancelling: true
+        ).value
+        guard response.rt_cd == "0" else {
+            throw KISError.rejected(response.msg1)
+        }
         return response.output2 ?? []
     }
+    */
 }
 
 private nonisolated struct Token: Decodable {
@@ -138,9 +207,13 @@ private nonisolated struct Token: Decodable {
         format.locale = Locale(identifier: "en_US_POSIX")
         format.timeZone = TimeZone(secondsFromGMT: 9 * 3600)
         format.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        let expires = access_token_token_expired.flatMap { format.date(from: $0) }
+        let expires =
+            access_token_token_expired.flatMap { format.date(from: $0) }
             ?? now.addingTimeInterval(expires_in)
-        return CachedToken(value: access_token, expires: expires.addingTimeInterval(-60))
+        return CachedToken(
+            value: access_token,
+            expires: expires.addingTimeInterval(-60)
+        )
     }
 }
 
@@ -148,7 +221,9 @@ private nonisolated struct CachedToken: Codable {
     let value: String
     let expires: Date
 }
+
 private nonisolated struct Approval: Decodable { let approval_key: String }
+
 nonisolated struct MarketCapEntry: Decodable {
     let symb: String
     let ename: String?
@@ -163,4 +238,6 @@ private nonisolated struct MarketCapResponse: Decodable {
     let output2: [MarketCapEntry]?
 }
 
-private nonisolated struct AuthenticationError: Decodable { let error_code: String }
+private nonisolated struct AuthenticationError: Decodable {
+    let error_code: String
+}
