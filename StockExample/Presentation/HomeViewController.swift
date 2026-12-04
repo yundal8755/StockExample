@@ -5,9 +5,9 @@
 //  Created by mac on 11/26/26.
 //
 
-import UIKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import UIKit
 
 final class HomeViewController: UIViewController {
 
@@ -15,39 +15,67 @@ final class HomeViewController: UIViewController {
     private let viewModel = HomeViewModel()
     private let disposeBag = DisposeBag()
 
+    private let cellId = "NumberCell"
+
     override func loadView() {
         view = homeView
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        bindInput()
-        bindOutput()
-        viewModel.send(.viewDidLoad)
+
+        homeView.tableView.register(
+            UITableViewCell.self,
+            forCellReuseIdentifier: cellId
+        )
+
+        setupBind()
     }
 }
 
-
-// MARK: - Core Logics
+// MARK: - Bind Logics
 
 extension HomeViewController {
-    
-    private func bindInput() {}
 
-    private func bindOutput() {
-        // 구독 전. 스트림이 구성된거임
-        let output = viewModel.transform()
+    private func setupBind() {
+        let selectedRow = PublishRelay<Int>()
+
+        let input = HomeViewModel.Input(
+            selectedRow: selectedRow
+        )
+
+        let output = viewModel.transform(input: input)
+        
+        bindOutput(output)
+        bindInput(input)
+    }
+
+    private func bindOutput(_ output: HomeViewModel.Output) {
 
         output.rows
-            // bind - 구독 시작 (액션을 기다리는중)
-            // .send() 통해서 값 받을 수 있음
-            .bind(to: homeView.tableView.rx.items(
-                cellIdentifier: StockQuoteCell.reuseID,
-                cellType: StockQuoteCell.self
-            )) { _, row, cell in
-                cell.configure(stock: row.stock, quote: row.quote)
+            .bind(
+                to: homeView.tableView.rx.items(
+                    cellIdentifier: cellId,
+                    cellType: UITableViewCell.self
+                )
+            ) { index, item, cell in
+                var content = cell.defaultContentConfiguration()
+                content.text = String(item)
+                cell.contentConfiguration = content
+                cell.backgroundColor = .red
             }
             .disposed(by: disposeBag)
+    }
+
+    private func bindInput(_ input: HomeViewModel.Input) {
+        
+        homeView.tableView.rx
+            .itemSelected
+            .map{ $0.row }
+            .bind(to: input.selectedRow)
+            .disposed(by: disposeBag)
+        
+//        homeView.tableView.rx
+//            .modelSelected()
     }
 }

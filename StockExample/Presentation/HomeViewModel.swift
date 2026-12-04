@@ -6,32 +6,30 @@
 //
 
 import RxSwift
+import RxRelay
 
 final class HomeViewModel {
-    enum HomeAction {
-        case viewDidLoad
+    let disposeBag = DisposeBag()
+    
+    struct Input {
+        let selectedRow: PublishRelay<Int>
     }
 
-    struct HomeOutput {
-        let rows: Observable<[StockListing]>
+    struct Output {
+        let rows: Observable<[Int]>
     }
 
-    private let actions = PublishSubject<HomeAction>()
-
-    func send(_ action: HomeAction) {
-        actions.onNext(action)
-    }
-
-    // Observable을 만들어 VC의 bindOutput()으로 전달
-    func transform() -> HomeOutput {
-        let rows = actions
-            .map { action in
-                switch action {
-                case .viewDidLoad:
-                    return DummyStocks.load()
-                }
+    func transform(input: Input) -> Output {
+        let rows = BehaviorRelay(value: [1,2,3,4])
+        
+        input.selectedRow
+            .subscribe { hi in
+                //
+                print(hi)
+                hi + hi
             }
+            .disposed(by: disposeBag)
 
-        return HomeOutput(rows: rows)
+        return Output(rows: rows.asObservable())
     }
 }

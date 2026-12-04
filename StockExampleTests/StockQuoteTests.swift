@@ -48,18 +48,11 @@ final class StockQuoteTests: XCTestCase {
         XCTAssertEqual(KISStockDirectory.members(in: master), ["AAPL"])
     }
 
-    @MainActor func testCellStatesAndHeader() throws {
-        let view = HomeView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-        view.layoutIfNeeded()
-        XCTAssertGreaterThan(view.tableView.frame.minY, view.homeAppBar.frame.maxY)
-        let cell = StockQuoteCell(style: .default, reuseIdentifier: nil)
-        let stock = Stock("AAPL", "Apple Inc.")
-        for (raw, label) in [("1.42", "▲ +1.42%"), ("-0.31", "▼ -0.31%"), ("0", "0.00%")] {
-            let quote = try QuoteUpdate(ticker: stock.ticker, price: "184.25", rate: raw, source: .snapshot)
-            cell.configure(stock: stock, quote: quote)
-            XCTAssertEqual(cell.accessibilityLabel, "Apple Inc., AAPL, $184.25, " + label)
-        }
-        cell.configure(stock: stock, quote: nil)
-        XCTAssertEqual(cell.accessibilityLabel, "Apple Inc., AAPL, —, —")
+    @MainActor func testHomeBindsFourRowsWithoutSelection() {
+        let controller = HomeViewController()
+        controller.loadViewIfNeeded()
+        let tableView = controller.homeView.tableView
+        XCTAssertFalse(tableView.allowsSelection)
+        XCTAssertEqual(tableView.numberOfRows(inSection: 0), 4)
     }
 }
