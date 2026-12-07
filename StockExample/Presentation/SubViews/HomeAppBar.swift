@@ -7,35 +7,20 @@
 
 import UIKit
 
-class HomeAppBar: UIView {
+class HomeAppBar: BaseView {
     private let logo = UIImageView()
-    
     private let title = UILabel()
-    
     private let bellIcon = UIImageView()
-    
     private let settingIcon = UIImageView()
     
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        
-        setupHierachy()
-        setupLayout()
-        setupUI()
-    }
-    
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-    
-    private func setupHierachy() {
+    override func setupHierachy() {
         addSubview(logo)
         addSubview(title)
         addSubview(bellIcon)
         addSubview(settingIcon)
     }
     
-    private func setupLayout() {
+    override func setupLayout() {
         logo.translatesAutoresizingMaskIntoConstraints = false
         title.translatesAutoresizingMaskIntoConstraints = false
         bellIcon.translatesAutoresizingMaskIntoConstraints = false
@@ -53,14 +38,11 @@ class HomeAppBar: UIView {
         ])
     }
     
-    private func setupUI() {
+    override func setupUI() {
         logo.image = UIImage(resource: .MarketIcons.trend)
-
         title.text = "StockExample"
         title.textColor = .white
-
         bellIcon.image = UIImage(resource: .MarketIcons.bell)
-
         settingIcon.image = UIImage(resource: .MarketIcons.settings)
     }
 }

@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-final class GreetSectionView: UIView {
+final class GreetSectionView: BaseView {
 
     private let greetMessage = UILabel()
     private let todayMessage = UILabel()
@@ -25,13 +25,13 @@ final class GreetSectionView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    private func setupHierachy() {
+    override func setupHierachy() {
 
         addSubview(greetMessage)
         addSubview(todayMessage)
     }
 
-    private func setupLayout() {
+    override func setupLayout() {
 
         greetMessage.snp.makeConstraints {
             $0.top.equalToSuperview()
@@ -39,12 +39,13 @@ final class GreetSectionView: UIView {
         }
 
         todayMessage.snp.makeConstraints {
-            $0.top.equalTo(greetMessage.snp.bottom).offset(8)
+            $0.top.equalTo(greetMessage.snp.bottom).offset(4)
             $0.leading.equalToSuperview()
+            $0.bottom.equalToSuperview()
         }
     }
 
-    private func setupUI() {
+    override func setupUI() {
 
         greetMessage.text = "Good Morning!"
         greetMessage.textColor = .blue

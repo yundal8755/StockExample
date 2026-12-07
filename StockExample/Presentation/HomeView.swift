@@ -8,32 +8,23 @@
 import UIKit
 import SnapKit
 
-class HomeView: UIView {
+class HomeView: BaseView {
     
     private let homeAppBar = HomeAppBar()
+    private let scrollView = UIScrollView()
     private let greetSectionView = GreetSectionView()
+    private let nasdaqCardView = NasdaqCardView()
     
     let tableView = UITableView(frame: .zero, style: .plain)
     
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        
-        setupHierachy()
-        setupLayout()
-        setupUI()
-    }
-    
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-    
-    private func setupHierachy() {
+    override func setupHierachy() {
         addSubview(homeAppBar)
-        addSubview(greetSectionView)
-//        addSubview(tableView)
+        addSubview(scrollView)
+        scrollView.addSubview(greetSectionView)
+        scrollView.addSubview(nasdaqCardView)
     }
     
-    private func setupLayout() {
+    override func setupLayout() {
         
         directionalLayoutMargins = .init(top: 0, leading: 16, bottom: 0, trailing: 16)
 
@@ -42,20 +33,31 @@ class HomeView: UIView {
             $0.leading.trailing.equalToSuperview()
             $0.height.equalTo(50)
         }
-
-        greetSectionView.snp.makeConstraints {
+        
+        scrollView.snp.makeConstraints {
             $0.top.equalTo(homeAppBar.snp.bottom).offset(16)
             $0.leading.trailing.equalTo(layoutMarginsGuide)
+            $0.bottom.equalTo(safeAreaLayoutGuide.snp.bottom)
         }
 
-//        tableView.snp.makeConstraints {
-//            $0.top.equalTo(homeAppBar.snp.bottom)
-//            $0.leading.trailing.bottom.equalTo(safeAreaLayoutGuide)
-//        }
+        greetSectionView.snp.makeConstraints {
+            $0.top.equalToSuperview().offset(16)
+            $0.leading.trailing.equalToSuperview()
+        }
+        
+        nasdaqCardView.snp.makeConstraints {
+            $0.top.equalTo(greetSectionView.snp.bottom).offset(16)
+            
+            // 카드의 왼쪽, 오른쪽을 각각 스크롤 콘텐츠의 왼쪽, 오른쪽에 맞춰라
+            $0.leading.trailing.equalTo(scrollView.contentLayoutGuide)
+            
+            // 카드의 너비를 ScrollView의 보이는 너비와 같게 하라
+            $0.width.equalTo(scrollView.frameLayoutGuide.snp.width)
+            $0.height.equalTo(250)
+        }
     }
 
-    private func setupUI() {
-        overrideUserInterfaceStyle = .dark
-        backgroundColor = .black
+    override func setupUI() {
+//        scrollView.backgroundColor = .red
     }
 }
