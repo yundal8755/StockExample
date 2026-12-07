@@ -17,6 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "04388FBE30B7EA8F003EE1F9"
                BuildableName = "StockExample.app"
+               BlueprintName = "StockExample"
                ReferencedContainer = "container:StockExample.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -36,6 +37,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "04388FD430B7EA90003EE1F9"
                BuildableName = "StockExampleTests.xctest"
+               BlueprintName = "StockExampleTests"
                ReferencedContainer = "container:StockExample.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -46,6 +48,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "04388FDE30B7EA90003EE1F9"
                BuildableName = "StockExampleUITests.xctest"
+               BlueprintName = "StockExampleUITests"
                ReferencedContainer = "container:StockExample.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -68,6 +71,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "04388FBE30B7EA8F003EE1F9"
             BuildableName = "StockExample.app"
+            BlueprintName = "StockExample"
             ReferencedContainer = "container:StockExample.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -84,6 +88,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "04388FBE30B7EA8F003EE1F9"
             BuildableName = "StockExample.app"
+            BlueprintName = "StockExample"
             ReferencedContainer = "container:StockExample.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
