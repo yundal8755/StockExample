@@ -26,7 +26,7 @@ final class HomeViewModel {
             .subscribe { hi in
                 //
                 print(hi)
-                hi + hi
+//                hi + hi
             }
             .disposed(by: disposeBag)
 
