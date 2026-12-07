@@ -6,10 +6,12 @@
 //
 
 import UIKit
+import SnapKit
 
 class HomeView: UIView {
     
     private let homeAppBar = HomeAppBar()
+    private let greetSectionView = GreetSectionView()
     
     let tableView = UITableView(frame: .zero, style: .plain)
     
@@ -27,25 +29,31 @@ class HomeView: UIView {
     
     private func setupHierachy() {
         addSubview(homeAppBar)
-        addSubview(tableView)
+        addSubview(greetSectionView)
+//        addSubview(tableView)
     }
     
     private func setupLayout() {
-        [homeAppBar, tableView].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
         
-        NSLayoutConstraint.activate([
-            homeAppBar.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor),
-            homeAppBar.leadingAnchor.constraint(equalTo: leadingAnchor),
-            homeAppBar.trailingAnchor.constraint(equalTo: trailingAnchor),
-            homeAppBar.heightAnchor.constraint(equalToConstant: 50),
+        directionalLayoutMargins = .init(top: 0, leading: 16, bottom: 0, trailing: 16)
 
-            tableView.topAnchor.constraint(equalTo: homeAppBar.bottomAnchor),
-            tableView.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor),
-            tableView.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor),
-        ])
+        homeAppBar.snp.makeConstraints {
+            $0.top.equalTo(safeAreaLayoutGuide.snp.top)
+            $0.leading.trailing.equalToSuperview()
+            $0.height.equalTo(50)
+        }
+
+        greetSectionView.snp.makeConstraints {
+            $0.top.equalTo(homeAppBar.snp.bottom).offset(16)
+            $0.leading.trailing.equalTo(layoutMarginsGuide)
+        }
+
+//        tableView.snp.makeConstraints {
+//            $0.top.equalTo(homeAppBar.snp.bottom)
+//            $0.leading.trailing.bottom.equalTo(safeAreaLayoutGuide)
+//        }
     }
-    
+
     private func setupUI() {
         overrideUserInterfaceStyle = .dark
         backgroundColor = .black
