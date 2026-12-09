@@ -14,6 +14,7 @@ class HomeView: BaseView {
     private let scrollView = UIScrollView()
     private let greetSectionView = GreetSectionView()
     private let nasdaqCardView = NasdaqCardView()
+    private let watchlistCardView = WatchlistCardView()
     
     let tableView = UITableView(frame: .zero, style: .plain)
     
@@ -22,6 +23,7 @@ class HomeView: BaseView {
         addSubview(scrollView)
         scrollView.addSubview(greetSectionView)
         scrollView.addSubview(nasdaqCardView)
+        scrollView.addSubview(watchlistCardView)
     }
     
     override func setupLayout() {
@@ -52,6 +54,12 @@ class HomeView: BaseView {
             $0.leading.trailing.equalTo(scrollView.contentLayoutGuide)
             
             // 카드의 너비를 ScrollView의 보이는 너비와 같게 하라
+            $0.width.equalTo(scrollView.frameLayoutGuide.snp.width)            
+        }
+        
+        watchlistCardView.snp.makeConstraints {
+            $0.top.equalTo(nasdaqCardView.snp.bottom).offset(16)
+            $0.leading.trailing.equalTo(scrollView.contentLayoutGuide)
             $0.width.equalTo(scrollView.frameLayoutGuide.snp.width)
         }
     }
