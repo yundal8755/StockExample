@@ -7,7 +7,7 @@
 
 import UIKit
 
-class HomeAppBar: BaseView {
+final class HomeAppBar: BaseView {
     private let logo = UIImageView()
     private let title = UILabel()
     private let bellIcon = UIImageView()

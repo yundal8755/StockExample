@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-class WatchlistCardView: BaseView {
+final class WatchlistCardView: BaseView {
     
     private let sectionTitle = UILabel()
     private let seeAllIcon = UIImageView()
@@ -58,10 +58,12 @@ class WatchlistCardView: BaseView {
         cardStackView.snp.makeConstraints {
             $0.top.equalTo(sectionTitle.snp.bottom).offset(8)
             $0.leading.trailing.equalToSuperview()
+            $0.bottom.equalToSuperview().inset(8)
         }
     }
     
     override func setupUI() {
+        
         sectionTitle.text = "Watchlist"
         sectionTitle.textColor = .white
         sectionTitle.font = .systemFont(ofSize: 24)
@@ -83,6 +85,7 @@ class StockVerticalCardView: BaseView {
     private let name = UILabel()
     private let price = UILabel()
     private let changeRate = UILabel()
+    private let chartView = StockLineChartView()
     
     convenience init(ticker: String, name: String, price: String, changeRate: String) {
         self.init(frame: .zero)
@@ -98,39 +101,56 @@ class StockVerticalCardView: BaseView {
         addSubview(name)
         addSubview(price)
         addSubview(changeRate)
+        addSubview(chartView)
     }
     
     override func setupLayout() {
         ticker.snp.makeConstraints {
-            $0.top.equalToSuperview().offset(4)
-            $0.leading.equalToSuperview().offset(4)
+            $0.top.equalToSuperview().offset(8)
+            $0.leading.equalToSuperview().offset(8)
         }
         
         name.snp.makeConstraints {
-            $0.top.equalTo(ticker.snp.bottom).offset(2)
-            $0.leading.equalToSuperview().offset(4)
+            $0.top.equalTo(ticker.snp.bottom).offset(4)
+            $0.leading.equalToSuperview().offset(8)
         }
         
         price.snp.makeConstraints {
-            $0.top.equalTo(name.snp.bottom).offset(2)
-            $0.leading.equalToSuperview().offset(4)
+            $0.top.equalTo(name.snp.bottom).offset(4)
+            $0.leading.equalToSuperview().offset(8)
         }
         
         changeRate.snp.makeConstraints {
-            $0.top.equalTo(price.snp.bottom).offset(2)
-            $0.leading.equalToSuperview().offset(4)
-            $0.bottom.equalToSuperview().inset(4)
+            $0.top.equalTo(price.snp.bottom).offset(4)
+            $0.leading.equalToSuperview().offset(8)
+        }
+        
+        // TODO: 12/09(수) multipliedBy 이거 뭐지
+        chartView.snp.makeConstraints {
+            $0.top.equalTo(changeRate.snp.bottom).offset(2)
+            $0.leading.trailing.equalToSuperview().inset(8)
+            $0.height.equalTo(chartView.snp.width).multipliedBy(0.35)
+            $0.bottom.equalToSuperview().inset(8)
         }
     }
     
     override func setupUI() {
         layer.cornerRadius = 16
         layer.borderColor = UIColor.darkGray.cgColor
+        layer.borderWidth = 1
         backgroundColor = UIColor(hex: 0x1B2630)
         
         ticker.textColor = .white
-        name.textColor = .white
+        ticker.font = .systemFont(ofSize: 18)
+        
+        name.textColor = .darkGray
+        name.font = .systemFont(ofSize: 14)
+        
         price.textColor = .white
-        changeRate.textColor = .white
+        price.font = .systemFont(ofSize: 20)
+        
+        changeRate.textColor = .systemGreen
+        
+        chartView.configure(values: [24_320.0, 24_380, 24_355, 24_430, 24_395, 24_470, 24_445, 24_550, 24_512.38])
     }
 }
