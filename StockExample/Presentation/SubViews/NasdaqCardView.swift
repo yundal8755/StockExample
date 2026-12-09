@@ -30,6 +30,8 @@ final class NasdaqCardView: BaseView {
         addSubview(dayHighText)
         addSubview(dayHighValue)
         addSubview(dividerVertical)
+        addSubview(dayLowText)
+        addSubview(dayLowValue)
     }
     
     override func setupLayout() {
@@ -57,7 +59,7 @@ final class NasdaqCardView: BaseView {
         dividerHorizontal.snp.makeConstraints {
             $0.top.equalTo(changePercent.snp.bottom).offset(16)
             $0.leading.trailing.equalToSuperview().inset(16)
-            $0.height.equalTo(1)
+            $0.height.equalTo(0.5)
         }
         
         dayHighText.snp.makeConstraints {
@@ -67,29 +69,59 @@ final class NasdaqCardView: BaseView {
         
         dayHighValue.snp.makeConstraints {
             $0.top.equalTo(dayHighText.snp.bottom).offset(4)
-            $0.leading.equalTo(16)
+            $0.leading.equalToSuperview().inset(16)
+            $0.bottom.equalToSuperview().inset(16)
         }
         
         dividerVertical.snp.makeConstraints {
             $0.top.equalTo(dayHighText.snp.top)
             $0.bottom.equalTo(dayHighValue.snp.bottom)
-            // centerX 적어야함 일단 퇴근
+            $0.centerX.equalToSuperview()
+            $0.width.equalTo(0.5)
+        }
+        
+        dayLowText.snp.makeConstraints {
+            $0.top.equalTo(dividerHorizontal).offset(16)
+            $0.trailing.equalToSuperview().inset(16)
+        }
+        
+        dayLowValue.snp.makeConstraints {
+            $0.top.equalTo(dayLowText.snp.bottom).offset(4)
+            $0.trailing.equalToSuperview().inset(16)
+            $0.bottom.equalToSuperview().inset(16)
         }
     }
     
     override func setupUI() {
-        backgroundColor = .blue
+        backgroundColor = UIColor(hex: 0x1B2630)
         layer.cornerRadius = 16
         layer.borderWidth = 1
-        layer.borderColor = UIColor.separator.cgColor
+        layer.borderColor = UIColor.darkGray.cgColor
         
         title.text = "Nasdaq 100"
+        title.textColor = .white
+        
         value.text = "24,512.38"
+        value.textColor = .white
         value.font = .systemFont(ofSize: 32)
+        
         changePoints.text = "+209.01"
+        changePoints.textColor = .green
         changePercent.text = "(+0.86%)"
-        dividerHorizontal.backgroundColor = .separator
+        changePercent.textColor = .green
+        
+        dividerHorizontal.backgroundColor = .darkGray
+        
         dayHighText.text = "Day High"
+        dayHighText.textColor = .white
         dayHighValue.text = "24,580.21"
+        dayHighValue.textColor = .green
+        
+        dividerVertical.backgroundColor = .darkGray
+        
+        dayLowText.text = "Day Low"
+        dayLowText.textColor = .white
+        dayLowValue.text = "24,100.20"
+        dayLowValue.textColor = .green
     }
 }

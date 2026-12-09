@@ -53,11 +53,10 @@ class HomeView: BaseView {
             
             // 카드의 너비를 ScrollView의 보이는 너비와 같게 하라
             $0.width.equalTo(scrollView.frameLayoutGuide.snp.width)
-            $0.height.equalTo(250)
         }
     }
 
     override func setupUI() {
-//        scrollView.backgroundColor = .red
+        backgroundColor = UIColor(hex: 0x08111A)
     }
 }

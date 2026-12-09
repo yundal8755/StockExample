@@ -48,11 +48,11 @@ final class GreetSectionView: BaseView {
     override func setupUI() {
 
         greetMessage.text = "Good Morning!"
-        greetMessage.textColor = .blue
+        greetMessage.textColor = .white
         greetMessage.font = .systemFont(ofSize: 24)
 
         todayMessage.text = "Markets are up +0.86% today"
-        todayMessage.textColor = .systemGray5
+        todayMessage.textColor = .darkGray
         todayMessage.font = .systemFont(ofSize: 18)
     }
 }
