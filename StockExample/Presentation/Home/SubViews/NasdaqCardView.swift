@@ -21,6 +21,8 @@ final class NasdaqCardView: BaseView {
     private let dayLowValue = UILabel()
     private let dividerVertical = UIView()
     
+    private let chartView = StockLineChartView()
+    
     override func setupHierachy() {
         addSubview(title)
         addSubview(value)
@@ -32,6 +34,8 @@ final class NasdaqCardView: BaseView {
         addSubview(dividerVertical)
         addSubview(dayLowText)
         addSubview(dayLowValue)
+        
+        addSubview(chartView)
     }
     
     override func setupLayout() {
@@ -54,6 +58,13 @@ final class NasdaqCardView: BaseView {
         changePercent.snp.makeConstraints {
             $0.top.equalTo(value.snp.bottom).offset(8)
             $0.leading.equalTo(changePoints.snp.trailing).offset(8)
+        }
+        
+        chartView.snp.makeConstraints {
+            $0.top.equalTo(title.snp.top)
+            $0.leading.equalTo(changePercent.snp.trailing).offset(24)
+            $0.trailing.equalToSuperview().inset(16)
+            $0.bottom.equalTo(dividerHorizontal.snp.top).offset(-8)
         }
         
         dividerHorizontal.snp.makeConstraints {
@@ -106,22 +117,24 @@ final class NasdaqCardView: BaseView {
         value.font = .systemFont(ofSize: 32)
         
         changePoints.text = "+209.01"
-        changePoints.textColor = .green
+        changePoints.textColor = .systemGreen
         changePercent.text = "(+0.86%)"
-        changePercent.textColor = .green
+        changePercent.textColor = .systemGreen
         
         dividerHorizontal.backgroundColor = .darkGray
         
         dayHighText.text = "Day High"
         dayHighText.textColor = .white
         dayHighValue.text = "24,580.21"
-        dayHighValue.textColor = .green
+        dayHighValue.textColor = .systemGreen
         
         dividerVertical.backgroundColor = .darkGray
         
         dayLowText.text = "Day Low"
         dayLowText.textColor = .white
         dayLowValue.text = "24,100.20"
-        dayLowValue.textColor = .green
+        dayLowValue.textColor = .systemGreen
+        
+        chartView.configure(values: [24_320.0, 24_380, 24_355, 24_430, 24_395, 24_470, 24_445, 24_550, 24_512.38])
     }
 }
