@@ -48,11 +48,12 @@ final class StockQuoteTests: XCTestCase {
         XCTAssertEqual(KISStockDirectory.members(in: master), ["AAPL"])
     }
 
-    @MainActor func testHomeBindsFourRowsWithoutSelection() {
-        let controller = HomeViewController()
-        controller.loadViewIfNeeded()
-        let tableView = controller.homeView.tableView
-        XCTAssertFalse(tableView.allowsSelection)
-        XCTAssertEqual(tableView.numberOfRows(inSection: 0), 4)
+    func testHomeMarketMocksProvideItemsInDisplayOrder() async throws {
+        async let watchlist = MockWatchlistService().fetchWatchlist()
+        async let topMover = MockTopMoverService().fetchTopMover()
+        let (watchlistItems, topMoverItems) = try await (watchlist, topMover)
+
+        XCTAssertEqual(watchlistItems.map(\.ticker), ["NVDA", "AAPL", "MSFT"])
+        XCTAssertEqual(topMoverItems.map(\.ticker), ["PLTR", "AMD", "SMCI", "NVDA"])
     }
 }

@@ -1,5 +1,5 @@
 //
-//  NasdaqCardView.swift
+//  NasdaqCollectionViewCell.swift
 //  StockExample
 //
 //  Created by mac on 12/7/26.
@@ -8,8 +8,10 @@
 import UIKit
 import SnapKit
 
-final class NasdaqCardView: BaseView {
+final class NasdaqCollectionViewCell: BaseCollectionViewCell {
     
+    static let id = "NasdaqCollectionCell"
+
     private let title = UILabel()
     private let value = UILabel()
     private let changePoints = UILabel()
@@ -24,18 +26,18 @@ final class NasdaqCardView: BaseView {
     private let chartView = StockLineChartView()
     
     override func setupHierachy() {
-        addSubview(title)
-        addSubview(value)
-        addSubview(changePoints)
-        addSubview(changePercent)
-        addSubview(dividerHorizontal)
-        addSubview(dayHighText)
-        addSubview(dayHighValue)
-        addSubview(dividerVertical)
-        addSubview(dayLowText)
-        addSubview(dayLowValue)
+        contentView.addSubview(title)
+        contentView.addSubview(value)
+        contentView.addSubview(changePoints)
+        contentView.addSubview(changePercent)
+        contentView.addSubview(dividerHorizontal)
+        contentView.addSubview(dayHighText)
+        contentView.addSubview(dayHighValue)
+        contentView.addSubview(dividerVertical)
+        contentView.addSubview(dayLowText)
+        contentView.addSubview(dayLowValue)
         
-        addSubview(chartView)
+        contentView.addSubview(chartView)
     }
     
     override func setupLayout() {
@@ -104,10 +106,10 @@ final class NasdaqCardView: BaseView {
     }
     
     override func setupUI() {
-        backgroundColor = UIColor(hex: 0x1B2630)
-        layer.cornerRadius = 16
-        layer.borderWidth = 1
-        layer.borderColor = UIColor.darkGray.cgColor
+        contentView.backgroundColor = UIColor(hex: 0x1B2630)
+        contentView.layer.cornerRadius = 16
+        contentView.layer.borderWidth = 1
+        contentView.layer.borderColor = UIColor.darkGray.cgColor
         
         title.text = "Nasdaq 100"
         title.textColor = .white

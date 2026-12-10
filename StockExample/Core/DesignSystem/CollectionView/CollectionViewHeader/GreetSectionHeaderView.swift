@@ -1,29 +1,19 @@
 //
-//  GreetSectionView.swift
+//  GreetSectionHeaderView.swift
 //  StockExample
 //
-//  Created by yundal on 12/7/26.
+//  Created by mac on 12/10/26.
 //
 
 import UIKit
 import SnapKit
 
-final class GreetSectionView: BaseView {
+final class GreetSectionHeaderView: BaseCollectionReusableView {
+
+    static let id = "GreetSectionHeader"
 
     private let greetMessage = UILabel()
     private let todayMessage = UILabel()
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-
-        setupHierachy()
-        setupLayout()
-        setupUI()
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
 
     override func setupHierachy() {
 
@@ -34,14 +24,14 @@ final class GreetSectionView: BaseView {
     override func setupLayout() {
 
         greetMessage.snp.makeConstraints {
-            $0.top.equalToSuperview()
+            $0.top.equalToSuperview().inset(16)
             $0.leading.equalToSuperview()
         }
 
         todayMessage.snp.makeConstraints {
             $0.top.equalTo(greetMessage.snp.bottom).offset(4)
             $0.leading.equalToSuperview()
-            $0.bottom.equalToSuperview()
+            $0.bottom.equalToSuperview().inset(16)
         }
     }
 

@@ -2,7 +2,7 @@
 //  HomeView.swift
 //  StockExample
 //
-//  Created by mac on 11/26/26.
+//  Created by mac on 12/9/26.
 //
 
 import UIKit
@@ -11,67 +11,101 @@ import SnapKit
 final class HomeView: BaseView {
     
     private let homeAppBar = HomeAppBar()
-    private let scrollView = UIScrollView()
-    private let greetSectionView = GreetSectionView()
-    private let nasdaqCardView = NasdaqCardView()
-    private let watchlistCardView = WatchlistCardView()
-    private let topMoverCardView = TopMoverCardView()
+
+    let watchlistHeaderButton = UIButton(type: .system)
+    let topMoversHeaderButton = UIButton(type: .system)
     
-    let tableView = UITableView(frame: .zero, style: .plain)
-    
+    let collectionView = UICollectionView(
+        frame: .zero,
+        collectionViewLayout: UICollectionViewLayout()
+    )
+
     override func setupHierachy() {
+        
         addSubview(homeAppBar)
-        addSubview(scrollView)
-        scrollView.addSubview(greetSectionView)
-        scrollView.addSubview(nasdaqCardView)
-        scrollView.addSubview(watchlistCardView)
-        scrollView.addSubview(topMoverCardView)
+        addSubview(collectionView)
     }
-    
+
     override func setupLayout() {
         
-        directionalLayoutMargins = .init(top: 0, leading: 16, bottom: 0, trailing: 16)
-
         homeAppBar.snp.makeConstraints {
             $0.top.equalTo(safeAreaLayoutGuide.snp.top)
             $0.leading.trailing.equalToSuperview()
             $0.height.equalTo(50)
         }
         
-        scrollView.snp.makeConstraints {
+        collectionView.snp.makeConstraints {
             $0.top.equalTo(homeAppBar.snp.bottom)
-            $0.leading.trailing.equalTo(layoutMarginsGuide)
-            $0.bottom.equalTo(safeAreaLayoutGuide.snp.bottom)
-        }
-
-        greetSectionView.snp.makeConstraints {
-            $0.top.equalToSuperview().offset(16)
             $0.leading.trailing.equalToSuperview()
-        }
-        
-        // TODO: 12/09(수) contentLayoutGuide, frameLayoutGuide 학습하기
-        // contentLayoutGuide: 카드의 왼쪽, 오른쪽을 각각 스크롤 콘텐츠의 왼쪽, 오른쪽에 맞춰라
-        // frameLayoutGuide: 카드의 너비를 ScrollView의 보이는 너비와 같게 하라
-        nasdaqCardView.snp.makeConstraints {
-            $0.top.equalTo(greetSectionView.snp.bottom).offset(16)
-            $0.leading.trailing.equalTo(scrollView.contentLayoutGuide)
-            $0.width.equalTo(scrollView.frameLayoutGuide.snp.width)            
-        }
-        
-        watchlistCardView.snp.makeConstraints {
-            $0.top.equalTo(nasdaqCardView.snp.bottom).offset(32)
-            $0.leading.trailing.equalTo(scrollView.contentLayoutGuide)
-            $0.width.equalTo(scrollView.frameLayoutGuide.snp.width)
-        }
-        
-        topMoverCardView.snp.makeConstraints {
-            $0.top.equalTo(watchlistCardView.snp.bottom).offset(32)
-            $0.leading.trailing.equalTo(scrollView.contentLayoutGuide)
-            $0.width.equalTo(scrollView.frameLayoutGuide.snp.width)
+            $0.bottom.equalTo(safeAreaLayoutGuide.snp.bottom)
         }
     }
 
     override func setupUI() {
+        
         backgroundColor = UIColor(hex: 0x08111A)
+        collectionView.backgroundColor = .clear
+
+        setupWatchlistHeaderButton()
+        setupTopMoversHeaderButton()
+        
+        collectionView.register(
+            NasdaqCollectionViewCell.self,
+            forCellWithReuseIdentifier: NasdaqCollectionViewCell.id
+        )
+
+        collectionView.register(
+            GreetSectionHeaderView.self,
+            forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
+            withReuseIdentifier: GreetSectionHeaderView.id
+        )
+        collectionView.register(
+            SectionTitleHeaderView.self,
+            forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
+            withReuseIdentifier: SectionTitleHeaderView.id
+        )
+
+        collectionView.register(
+            WatchListCollectionViewCell.self,
+            forCellWithReuseIdentifier: WatchListCollectionViewCell.id
+        )
+
+        collectionView.register(
+            TopMoverCollectionViewCell.self,
+            forCellWithReuseIdentifier: TopMoverCollectionViewCell.id
+        )
+    }
+
+    private func setupWatchlistHeaderButton() {
+        var config = UIButton.Configuration.plain()
+        config.title = "See All"
+        config.image = UIImage(systemName: "chevron.right")
+        config.preferredSymbolConfigurationForImage = .init(pointSize: 10, weight: .medium)
+        config.imagePlacement = .trailing
+        config.imagePadding = 6
+        config.contentInsets = .zero
+        config.baseForegroundColor = .systemBlue
+        watchlistHeaderButton.configuration = config
+    }
+
+    private func setupTopMoversHeaderButton() {
+        var config = UIButton.Configuration.plain()
+        config.title = "Today"
+        config.image = UIImage(systemName: "chevron.down")
+        config.preferredSymbolConfigurationForImage = .init(pointSize: 10, weight: .medium)
+        config.imagePlacement = .trailing
+        config.imagePadding = 6
+        config.contentInsets = .zero
+        config.indicator = .none
+        config.baseForegroundColor = .lightGray
+        topMoversHeaderButton.configuration = config
+
+        topMoversHeaderButton.menu = UIMenu(options: .singleSelection, children: [
+            UIAction(title: "Today", state: .on) { _ in },
+            UIAction(title: "This Week") { _ in },
+            UIAction(title: "This Month") { _ in },
+        ])
+        topMoversHeaderButton.showsMenuAsPrimaryAction = true
+        topMoversHeaderButton.changesSelectionAsPrimaryAction = true
     }
 }
