@@ -66,13 +66,13 @@ final class HomeView: BaseView {
         )
 
         collectionView.register(
-            WatchListCollectionViewCell.self,
-            forCellWithReuseIdentifier: WatchListCollectionViewCell.id
+            WatchListCell.self,
+            forCellWithReuseIdentifier: WatchListCell.id
         )
 
         collectionView.register(
-            TopMoverCollectionViewCell.self,
-            forCellWithReuseIdentifier: TopMoverCollectionViewCell.id
+            TopMoverCell.self,
+            forCellWithReuseIdentifier: TopMoverCell.id
         )
     }
 

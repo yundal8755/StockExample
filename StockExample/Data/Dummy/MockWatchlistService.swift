@@ -1,31 +1,24 @@
-nonisolated struct WatchListSectionModel: Hashable, Sendable {
-    let ticker: String
-    let name: String
-    let price: String
-    let changeRate: String
-    let chartValues: [Double]
-}
 
 nonisolated struct MockWatchlistService {
-    func fetchWatchlist() async throws -> [WatchListSectionModel] {
+    func fetchWatchlist() async throws -> [WatchListCellModel] {
         try await Task.sleep(for: .milliseconds(300))
 
         return [
-            WatchListSectionModel(
+            WatchListCellModel(
                 ticker: "NVDA",
                 name: "NVIDIA",
                 price: "$893.97",
                 changeRate: "+2.64%",
                 chartValues: [870, 875, 873, 884, 881, 893.97]
             ),
-            WatchListSectionModel(
+            WatchListCellModel(
                 ticker: "AAPL",
                 name: "Apple",
                 price: "$189.58",
                 changeRate: "+0.76%",
                 chartValues: [187.9, 188.4, 188.2, 189.1, 188.7, 189.58]
             ),
-            WatchListSectionModel(
+            WatchListCellModel(
                 ticker: "MSFT",
                 name: "Microsoft",
                 price: "$415.73",

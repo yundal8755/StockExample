@@ -7,9 +7,9 @@
 
 import UIKit
 
-enum CollectionViewLayout {
+enum CollectionLayoutSection {
     
-    enum HomeCollection {
+    enum Home {
         
         static func overview() -> NSCollectionLayoutSection {
             

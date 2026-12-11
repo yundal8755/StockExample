@@ -14,8 +14,8 @@ final class HomeViewController: UIViewController {
     private let topMoverService = MockTopMoverService()
     
     private var dataSource: UICollectionViewDiffableDataSource<HomeSection, HomeItem>?
-    private var watchListItems: [WatchListSectionModel] = []
-    private var topMoverItems: [TopMoverSectionModel] = []
+    private var watchListItems: [WatchListCellModel] = []
+    private var topMoverItems: [TopMoverCellModel] = []
 
     override func loadView() {
         view = homeView
@@ -44,14 +44,14 @@ extension HomeViewController {
         
         UICollectionViewCompositionalLayout { index, _ in
             switch HomeSection.allCases[index] {
-            case .overview:
-                return CollectionViewLayout.HomeCollection.overview()
+            case .nasdaq100Section:
+                return CollectionLayoutSection.Home.overview()
                 
             case .watchListSection:
-                return CollectionViewLayout.HomeCollection.watchList()
+                return CollectionLayoutSection.Home.watchList()
                 
             case .topMoverSection:
-                return CollectionViewLayout.HomeCollection.topMover()
+                return CollectionLayoutSection.Home.topMover()
             }
         }
     }
@@ -63,26 +63,28 @@ extension HomeViewController {
             cellProvider: { collectionView, indexPath, itemIdentifier in
                 
                 switch itemIdentifier {
-                case .nasdaq:
+                case .nasdaq100Item:
                     return collectionView.dequeueReusableCell(
                         withReuseIdentifier: NasdaqCollectionViewCell.id,
                         for: indexPath
                     )
-                case .watchListSection(let model):
+                    
+                case .watchListItem(let model):
                     let reusableCell = collectionView.dequeueReusableCell(
-                        withReuseIdentifier: WatchListCollectionViewCell.id,
+                        withReuseIdentifier: WatchListCell.id,
                         for: indexPath
                     )
-                    guard let cell = reusableCell as? WatchListCollectionViewCell
+                    guard let cell = reusableCell as? WatchListCell
                     else { return nil }
                     cell.setupData(model)
                     return cell
-                case .topMoverSection(let model):
+                    
+                case .topMoverItem(let model):
                     let reusableCell = collectionView.dequeueReusableCell(
-                        withReuseIdentifier: TopMoverCollectionViewCell.id,
+                        withReuseIdentifier: TopMoverCell.id,
                         for: indexPath
                     )
-                    guard let cell = reusableCell as? TopMoverCollectionViewCell
+                    guard let cell = reusableCell as? TopMoverCell
                     else { return nil }
                     cell.setupData(model)
                     return cell
@@ -100,7 +102,7 @@ extension HomeViewController {
             let button: UIButton
 
             switch HomeSection.allCases[indexPath.section] {
-            case .overview:
+            case .nasdaq100Section:
                 return collectionView.dequeueReusableSupplementaryView(
                     ofKind: kind,
                     withReuseIdentifier: GreetSectionHeaderView.id,
@@ -132,17 +134,17 @@ extension HomeViewController {
         snapshot.appendSections(HomeSection.allCases)
         
         snapshot.appendItems(
-            [.nasdaq],
-            toSection: .overview
+            [.nasdaq100Item],
+            toSection: .nasdaq100Section
         )
         
         snapshot.appendItems(
-            watchListItems.map(HomeItem.watchListSection),
+            watchListItems.map(HomeItem.watchListItem),
             toSection: .watchListSection
         )
         
         snapshot.appendItems(
-            topMoverItems.map(HomeItem.topMoverSection),
+            topMoverItems.map(HomeItem.topMoverItem),
             toSection: .topMoverSection
         )
         
@@ -170,13 +172,13 @@ extension HomeViewController {
 // MARK: - CollectionView Model
 
 nonisolated enum HomeSection: Hashable, Sendable, CaseIterable {
-    case overview
+    case nasdaq100Section
     case watchListSection
     case topMoverSection
 }
 
 nonisolated enum HomeItem: Hashable, Sendable {
-    case nasdaq
-    case watchListSection(WatchListSectionModel)
-    case topMoverSection(TopMoverSectionModel)
+    case nasdaq100Item
+    case watchListItem(WatchListCellModel)
+    case topMoverItem(TopMoverCellModel)
 }

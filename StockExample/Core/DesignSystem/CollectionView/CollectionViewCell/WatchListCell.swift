@@ -8,7 +8,15 @@
 import UIKit
 import SnapKit
 
-final class WatchListCollectionViewCell: BaseCollectionViewCell {
+nonisolated struct WatchListCellModel: Hashable, Sendable {
+    let ticker: String
+    let name: String
+    let price: String
+    let changeRate: String
+    let chartValues: [Double]
+}
+
+final class WatchListCell: BaseCollectionViewCell {
     static let id: String = "WatchListSectionId"
 
     private let ticker = UILabel()
@@ -73,7 +81,7 @@ final class WatchListCollectionViewCell: BaseCollectionViewCell {
         changeRate.textColor = .systemGreen
     }
 
-    func setupData(_ item: WatchListSectionModel) {
+    func setupData(_ item: WatchListCellModel) {
         ticker.text = item.ticker
         name.text = item.name
         price.text = item.price

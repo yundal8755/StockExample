@@ -8,7 +8,13 @@
 import UIKit
 import SnapKit
 
-final class TopMoverCollectionViewCell: BaseCollectionViewCell {
+nonisolated struct TopMoverCellModel: Hashable, Sendable {
+    let ticker: String
+    let price: String
+    let changeRate: String
+}
+
+final class TopMoverCell: BaseCollectionViewCell {
     static let id = "TopMoverSectionId"
 
     private let updownAsset = UIImageView()
@@ -64,7 +70,7 @@ final class TopMoverCollectionViewCell: BaseCollectionViewCell {
         updownAsset.tintColor = .systemGreen
     }
 
-    func setupData(_ item: TopMoverSectionModel) {
+    func setupData(_ item: TopMoverCellModel) {
         ticker.text = item.ticker
         price.text = item.price
         changeRate.text = item.changeRate
