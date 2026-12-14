@@ -14,19 +14,23 @@ nonisolated enum KISError: LocalizedError {
         switch self {
         case .missing(let keys):
             return "로컬 .env 설정 필요: " + keys.joined(separator: ", ")
-            
+
         case .invalidQuote(let ticker):
             return "시세 숫자를 읽을 수 없습니다: " + ticker
-            
+
         case .rejected(let message): return message
+
         case .authentication(_, "EGW00133"):
             return "KIS 토큰 발급 제한이 계속되고 있습니다. 잠시 후 다시 시도해 주세요."
+
         case .authentication(let status, let code):
             return code.map { "KIS 인증 오류 (\($0), HTTP \(status))" }
                 ?? "KIS 인증 오류 (HTTP \(status))"
+
         case .realtimeSessionOccupied:
             return
                 "같은 KIS 앱키의 실시간 연결이 이미 사용 중입니다. 기존 연결을 종료한 뒤 다시 연결해 주세요. (OPSP8996)"
+
         case .invalidFrame: return "KIS 체결 메시지 형식을 확인하세요."
         }
     }
@@ -133,7 +137,6 @@ actor KISService {
         SecItemAdd(item as CFDictionary, nil)
     }
 
-    /* 홈 더미 모드에서 실시간 데이터 연결을 일시 중지합니다.
     func approvalKey() async throws -> String {
         let keys = try credentials()
         let response: Approval = try await post(
@@ -142,7 +145,6 @@ actor KISService {
         )
         return response.approval_key
     }
-    */
 
     private func post<T: Decodable & Sendable>(
         _ path: String,
@@ -170,7 +172,6 @@ actor KISService {
         return try response.result.get()
     }
 
-    /* 홈 더미 모드에서 시가총액 조회를 일시 중지합니다.
     func marketCapRanking(token: String) async throws -> [MarketCapEntry] {
         let keys = try credentials()
         let headers: HTTPHeaders = [
@@ -194,7 +195,17 @@ actor KISService {
         }
         return response.output2 ?? []
     }
-    */
+    
+    // 홈 화면의 nasdaq 100을 불러옴
+    func fetchNasdaq100(indexCode: String) async throws {
+        
+        let token = try await accessToken()
+        let keys = try credentials()
+        let requestPath = "/uapi/overseas-price/v1/quotations/inquire-time-indexchartprice"
+        
+        
+    }
+
 }
 
 private nonisolated struct Token: Decodable {
