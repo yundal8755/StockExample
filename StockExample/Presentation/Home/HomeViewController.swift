@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class HomeViewController: UIViewController {
+final class HomeViewController: BaseViewController {
     
     private let homeView = HomeView()
     private let watchlistService = MockWatchlistService()
