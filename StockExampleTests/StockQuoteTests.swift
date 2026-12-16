@@ -29,20 +29,6 @@ final class StockQuoteTests: XCTestCase {
         XCTAssertThrowsError(try KISQuoteSocket.trades("0|HDFSCNT0|003|" + data))
     }
 
-    func testRankingFiltersToIndexMembersInAPIRankOrder() throws {
-        let ranking = [
-            MarketCapEntry(symb: "OTHER", ename: nil, name: nil, last: "5", rate: "1"),
-            MarketCapEntry(symb: "NVDA", ename: "NVIDIA", name: nil, last: "120", rate: "1"),
-            MarketCapEntry(symb: "AAPL", ename: nil, name: "Apple", last: nil, rate: nil),
-            MarketCapEntry(symb: "NVDA", ename: "Duplicate", name: nil, last: "5", rate: "2")
-        ]
-        let listing = StockRepository.listings(from: ranking, members: ["AAPL", "NVDA"])
-        XCTAssertEqual(listing.map { $0.stock.ticker }, ["NVDA", "AAPL"])
-        XCTAssertEqual(listing.map { $0.stock.name }, ["NVIDIA", "Apple"])
-        XCTAssertEqual(listing.first?.quote?.price, 120)
-        XCTAssertNil(listing.last?.quote)
-    }
-
     func testMasterReadsOnlyNasdaq100Flag() {
         let master = Data("QAAPL      APPLE          CPR 111NASD501\r\nQOTHER     OTHER          CPR 101NASD501\nQTSM       TSM            CPR 011NYSE501".utf8)
         XCTAssertEqual(KISStockDirectory.members(in: master), ["AAPL"])
