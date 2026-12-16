@@ -37,7 +37,7 @@ enum KISError: LocalizedError {
 }
 
 actor KISService {
-    private let base = "https://openapi.koreainvestment.com:9443"
+    let baseURL = "https://openapi.koreainvestment.com:9443"
 
     private let credentialsURL: URL?
 
@@ -78,7 +78,7 @@ actor KISService {
     func accessToken() async throws -> String {
         let keys = try credentials()
         let fingerprint = SHA256.hash(
-            data: Data("\(base)\n\(keys.key)\n\(keys.secret)".utf8)
+            data: Data("\(baseURL)\n\(keys.key)\n\(keys.secret)".utf8)
         )
         .map { String(format: "%02x", Int($0)) }.joined()
         let query: [String: Any] = [
@@ -153,7 +153,7 @@ actor KISService {
         var body = parameters
         body["grant_type"] = "client_credentials"
         let response = await AF.request(
-            base + path,
+            baseURL + path,
             method: .post,
             parameters: body,
             encoding: JSONEncoding.default
@@ -172,14 +172,26 @@ actor KISService {
         return try response.result.get()
     }
 
-    func marketCapRanking(token: String) async throws -> [MarketCapEntry] {
+    func authenticatedHeaders(transactionID: String) async throws -> HTTPHeaders {
+        let token = try await accessToken()
+        return try headers(token: token, transactionID: transactionID)
+    }
+
+    private func headers(token: String, transactionID: String) throws -> HTTPHeaders {
         let keys = try credentials()
-        let headers: HTTPHeaders = [
-            "authorization": "Bearer " + token, "appkey": keys.key,
-            "appsecret": keys.secret, "tr_id": "HHDFS76350100", "custtype": "P",
+        return [
+            "authorization": "Bearer " + token,
+            "appkey": keys.key,
+            "appsecret": keys.secret,
+            "tr_id": transactionID,
+            "custtype": "P",
         ]
+    }
+
+    func marketCapRanking(token: String) async throws -> [MarketCapEntry] {
+        let headers = try headers(token: token, transactionID: "HHDFS76350100")
         let response = try await AF.request(
-            base + "/uapi/overseas-stock/v1/ranking/market-cap",
+            baseURL + "/uapi/overseas-stock/v1/ranking/market-cap",
             parameters: [
                 "AUTH": "", "EXCD": "NAS", "VOL_RANG": "0", "KEYB": "",
                 "CURR_GB": "1",
@@ -195,17 +207,6 @@ actor KISService {
         }
         return response.output2 ?? []
     }
-    
-    // 홈 화면의 nasdaq 100을 불러옴
-    func fetchNasdaq100(indexCode: String) async throws {
-        
-        let token = try await accessToken()
-        let keys = try credentials()
-        let requestPath = "/uapi/overseas-price/v1/quotations/inquire-time-indexchartprice"
-        
-        
-    }
-
 }
 
 private struct Token: Decodable {

@@ -5,15 +5,19 @@
 //  Created by mac on 12/9/26.
 //
 
+import RxSwift
 import UIKit
 
 final class HomeViewController: BaseViewController {
     
     private let homeView = HomeView()
+    private let viewModel = HomeViewModel()
+    private let disposeBag = DisposeBag()
     private let watchlistService = MockWatchlistService()
     private let topMoverService = MockTopMoverService()
     
     private var dataSource: UICollectionViewDiffableDataSource<HomeSection, HomeItem>?
+    private var nasdaqSummary: Nasdaq100ResponseDTO.Summary?
     private var watchListItems: [WatchListCellModel] = []
     private var topMoverItems: [TopMoverCellModel] = []
 
@@ -23,15 +27,53 @@ final class HomeViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-
-        homeView.collectionView.setCollectionViewLayout(makeLayout(), animated: false)
         
+        homeView.collectionView.setCollectionViewLayout(makeLayout(), animated: false)
         setupDatasource()
         setupSectionHeaders()
-        
         applySnapshot()
         
+        setupBind()
         loadMarketData()
+    }
+
+}
+
+
+// MARK: - Bind Logic
+
+extension HomeViewController {
+
+    private func setupBind() {
+        // 1. 인풋 변수
+        // 2. 인풋 선언
+        // 3. 아웃풋 선언
+        // 4. bindOutput() 호출
+        // 5. bindInput() 호출
+
+        let input = HomeViewModel.Input()
+        let output = viewModel.transform(input: input)
+
+        bindOutput(output: output)
+    }
+
+    private func bindOutput(output: HomeViewModel.Output) {
+        output.nasdaq100
+            .subscribe(
+                onNext: { [weak self] summary in
+                    guard let self, let dataSource = self.dataSource else { return }
+
+                    self.nasdaqSummary = summary
+
+                    var snapshot = dataSource.snapshot()
+                    snapshot.reconfigureItems([.nasdaq100Item])
+                    dataSource.apply(snapshot, animatingDifferences: false)
+                },
+                onError: { error in
+                    print("나스닥 100 조회 실패:", error.localizedDescription)
+                }
+            )
+            .disposed(by: disposeBag)
     }
 }
 
@@ -60,14 +102,20 @@ extension HomeViewController {
         
         dataSource = UICollectionViewDiffableDataSource<HomeSection, HomeItem>(
             collectionView: homeView.collectionView,
-            cellProvider: { collectionView, indexPath, itemIdentifier in
-                
+            cellProvider: { [weak self] collectionView, indexPath, itemIdentifier in
+
                 switch itemIdentifier {
                 case .nasdaq100Item:
-                    return collectionView.dequeueReusableCell(
+                    let reusableCell = collectionView.dequeueReusableCell(
                         withReuseIdentifier: NasdaqCollectionViewCell.id,
                         for: indexPath
                     )
+                    guard let cell = reusableCell as? NasdaqCollectionViewCell else {
+                        return reusableCell
+                    }
+
+                    cell.setupData(self?.nasdaqSummary)
+                    return cell
                     
                 case .watchListItem(let model):
                     let reusableCell = collectionView.dequeueReusableCell(

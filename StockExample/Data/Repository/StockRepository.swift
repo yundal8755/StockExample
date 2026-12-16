@@ -47,7 +47,13 @@ enum MarketEvent: Sendable {
 
 // MARK: - Repository
 
-final class StockRepository {
+final class StockRepository: Sendable {
+    private let remoteDataSource = KISRemoteDataSource()
+
+    func fetchNasdaq100() async throws -> Nasdaq100ResponseDTO.Summary {
+        try await remoteDataSource.fetchNasdaq100(indexCode: "NDX")
+    }
+
     /* 홈 더미 모드에서 실시간 데이터 연결을 일시 중지합니다.
     private let service = KISService()
 

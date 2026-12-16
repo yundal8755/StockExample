@@ -105,6 +105,14 @@ final class NasdaqCollectionViewCell: BaseCollectionViewCell {
         }
     }
     
+    func setupData(_ summary: Nasdaq100ResponseDTO.Summary?) {
+        value.text = summary?.currentIndex ?? "—"
+        changePoints.text = summary?.changePoints ?? "—"
+        changePercent.text = (summary?.changePercent).map { "\($0)%" } ?? "—"
+        dayHighValue.text = summary?.dayHigh ?? "—"
+        dayLowValue.text = summary?.dayLow ?? "—"
+    }
+
     override func setupUI() {
         contentView.backgroundColor = UIColor(hex: 0x1B2630)
         contentView.layer.cornerRadius = 16
@@ -114,27 +122,22 @@ final class NasdaqCollectionViewCell: BaseCollectionViewCell {
         title.text = "Nasdaq 100"
         title.textColor = .white
         
-        value.text = "24,512.38"
         value.textColor = .white
         value.font = .systemFont(ofSize: 32)
         
-        changePoints.text = "+209.01"
         changePoints.textColor = .systemGreen
-        changePercent.text = "(+0.86%)"
         changePercent.textColor = .systemGreen
         
         dividerHorizontal.backgroundColor = .darkGray
         
         dayHighText.text = "Day High"
         dayHighText.textColor = .white
-        dayHighValue.text = "24,580.21"
         dayHighValue.textColor = .systemGreen
         
         dividerVertical.backgroundColor = .darkGray
         
         dayLowText.text = "Day Low"
         dayLowText.textColor = .white
-        dayLowValue.text = "24,100.20"
         dayLowValue.textColor = .systemGreen
         
         chartView.configure(values: [24_320.0, 24_380, 24_355, 24_430, 24_395, 24_470, 24_445, 24_550, 24_512.38])
