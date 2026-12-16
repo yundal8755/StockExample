@@ -5,8 +5,9 @@
 //  Created by mac on 12/9/26.
 //
 
-import RxSwift
 import UIKit
+import RxSwift
+import RxRelay
 
 final class HomeViewController: BaseViewController {
     
@@ -45,32 +46,34 @@ final class HomeViewController: BaseViewController {
 extension HomeViewController {
 
     private func setupBind() {
-        // 1. 인풋 변수
-        // 2. 인풋 선언
-        // 3. 아웃풋 선언
-        // 4. bindOutput() 호출
-        // 5. bindInput() 호출
+        let viewDidLoad = PublishRelay<Void>()
 
-        let input = HomeViewModel.Input()
+        let input = HomeViewModel.Input(
+            viewDidLoad: viewDidLoad.asObservable()
+        )
+
         let output = viewModel.transform(input: input)
-
         bindOutput(output: output)
+
+        viewDidLoad.accept(())
     }
 
     private func bindOutput(output: HomeViewModel.Output) {
         output.nasdaq100
+            .observe(on: MainScheduler.instance)
             .subscribe(
-                onNext: { [weak self] summary in
-                    guard let self, let dataSource = self.dataSource else { return }
+                with: self,
+                onNext: { owner, summary in
+                    owner.nasdaqSummary = summary
 
-                    self.nasdaqSummary = summary
+                    guard let dataSource = owner.dataSource else { return }
 
                     var snapshot = dataSource.snapshot()
                     snapshot.reconfigureItems([.nasdaq100Item])
                     dataSource.apply(snapshot, animatingDifferences: false)
                 },
-                onError: { error in
-                    print("나스닥 100 조회 실패:", error.localizedDescription)
+                onError: { _, error in
+                    print("Nasdaq-100 조회 실패: \(error.localizedDescription)")
                 }
             )
             .disposed(by: disposeBag)

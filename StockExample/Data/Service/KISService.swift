@@ -189,13 +189,13 @@ actor KISService {
     }
 
     func marketCapRanking(token: String) async throws -> [MarketCapEntry] {
-        let headers = try headers(token: token, transactionID: "HHDFS76350100")
+        let route = KISMarketRouter.marketCapRanking
+        let headers = try headers(token: token, transactionID: route.transactionID)
         let response = try await AF.request(
-            baseURL + "/uapi/overseas-stock/v1/ranking/market-cap",
-            parameters: [
-                "AUTH": "", "EXCD": "NAS", "VOL_RANG": "0", "KEYB": "",
-                "CURR_GB": "1",
-            ],
+            baseURL + route.path,
+            method: route.method,
+            parameters: route.parameters,
+            encoder: route.encoder,
             headers: headers
         )
         .validate().serializingDecodable(
