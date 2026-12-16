@@ -1,4 +1,4 @@
-nonisolated struct Nasdaq100ResponseDTO: Decodable, Sendable {
+struct Nasdaq100ResponseDTO: Decodable, Sendable {
     let resultCode: String
     let messageCode: String?
     let message: String?

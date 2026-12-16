@@ -2,7 +2,7 @@ import Foundation
 import Network
 import OSLog
 
-nonisolated struct KISQuoteSocket {
+struct KISQuoteSocket {
     /* 홈 더미 모드에서 실시간 데이터 연결을 일시 중지합니다.
     private let url: URL
 

@@ -9,6 +9,7 @@ import UIKit
 
 enum CollectionLayoutSection {
     
+    @MainActor
     enum Home {
         
         static func overview() -> NSCollectionLayoutSection {

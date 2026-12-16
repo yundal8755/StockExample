@@ -1,7 +1,7 @@
 import Foundation
 import RxSwift
 
-nonisolated struct Stock: Equatable, Sendable {
+struct Stock: Equatable, Sendable {
     let ticker: String
     let name: String
     let exchange: String
@@ -13,7 +13,7 @@ nonisolated struct Stock: Equatable, Sendable {
     }
 }
 
-nonisolated struct QuoteUpdate: Equatable, Sendable {
+struct QuoteUpdate: Equatable, Sendable {
     enum Source: Sendable { case snapshot, trade }
     let ticker: String
     let price: Decimal
@@ -34,12 +34,12 @@ nonisolated struct QuoteUpdate: Equatable, Sendable {
     }
 }
 
-nonisolated struct StockListing: Sendable {
+struct StockListing: Sendable {
     let stock: Stock
     let quote: QuoteUpdate?
 }
 
-nonisolated enum MarketEvent: Sendable {
+enum MarketEvent: Sendable {
     case listing([StockListing])
     case trade(QuoteUpdate)
 }
@@ -47,7 +47,7 @@ nonisolated enum MarketEvent: Sendable {
 
 // MARK: - Repository
 
-nonisolated final class StockRepository {
+final class StockRepository {
     /* 홈 더미 모드에서 실시간 데이터 연결을 일시 중지합니다.
     private let service = KISService()
 

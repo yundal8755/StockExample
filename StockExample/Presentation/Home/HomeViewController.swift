@@ -171,13 +171,13 @@ extension HomeViewController {
 
 // MARK: - CollectionView Model
 
-nonisolated enum HomeSection: Hashable, Sendable, CaseIterable {
+enum HomeSection: Hashable, Sendable, CaseIterable {
     case nasdaq100Section
     case watchListSection
     case topMoverSection
 }
 
-nonisolated enum HomeItem: Hashable, Sendable {
+enum HomeItem: Hashable, Sendable {
     case nasdaq100Item
     case watchListItem(WatchListCellModel)
     case topMoverItem(TopMoverCellModel)

@@ -3,7 +3,7 @@ import CryptoKit
 import Foundation
 import Security
 
-nonisolated enum KISError: LocalizedError {
+enum KISError: LocalizedError {
     case missing([String])
     case invalidQuote(String)
     case rejected(String)
@@ -208,7 +208,7 @@ actor KISService {
 
 }
 
-private nonisolated struct Token: Decodable {
+private struct Token: Decodable {
     let access_token: String
     let access_token_token_expired: String?
     let expires_in: Double
@@ -228,14 +228,14 @@ private nonisolated struct Token: Decodable {
     }
 }
 
-private nonisolated struct CachedToken: Codable {
+private struct CachedToken: Codable {
     let value: String
     let expires: Date
 }
 
-private nonisolated struct Approval: Decodable { let approval_key: String }
+private struct Approval: Decodable { let approval_key: String }
 
-nonisolated struct MarketCapEntry: Decodable {
+struct MarketCapEntry: Decodable {
     let symb: String
     let ename: String?
     let name: String?
@@ -243,12 +243,12 @@ nonisolated struct MarketCapEntry: Decodable {
     let rate: String?
 }
 
-private nonisolated struct MarketCapResponse: Decodable {
+private struct MarketCapResponse: Decodable {
     let rt_cd: String
     let msg1: String
     let output2: [MarketCapEntry]?
 }
 
-private nonisolated struct AuthenticationError: Decodable {
+private struct AuthenticationError: Decodable {
     let error_code: String
 }

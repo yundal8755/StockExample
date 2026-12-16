@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-nonisolated struct TopMoverCellModel: Hashable, Sendable {
+struct TopMoverCellModel: Hashable, Sendable {
     let ticker: String
     let price: String
     let changeRate: String

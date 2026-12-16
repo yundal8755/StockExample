@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-nonisolated struct WatchListCellModel: Hashable, Sendable {
+struct WatchListCellModel: Hashable, Sendable {
     let ticker: String
     let name: String
     let price: String

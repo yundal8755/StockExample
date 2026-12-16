@@ -1,5 +1,5 @@
 
-nonisolated struct MockWatchlistService {
+struct MockWatchlistService {
     func fetchWatchlist() async throws -> [WatchListCellModel] {
         try await Task.sleep(for: .milliseconds(300))
 

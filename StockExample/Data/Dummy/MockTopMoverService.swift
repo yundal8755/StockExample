@@ -1,5 +1,5 @@
 
-nonisolated struct MockTopMoverService {
+struct MockTopMoverService {
     func fetchTopMover() async throws -> [TopMoverCellModel] {
         try await Task.sleep(for: .milliseconds(300))
 
